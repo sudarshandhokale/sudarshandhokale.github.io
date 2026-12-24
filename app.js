@@ -223,3 +223,26 @@ window.addEventListener('scroll', scheduleScrollUI, {passive:true});
 window.addEventListener('resize', scheduleScrollUI);
 window.addEventListener('pageshow', scheduleScrollUI);
 scheduleScrollUI();
+
+// From the applied AI card, reveal the right case even if a different tab was active.
+function revealLinkedCase() {
+  const panelId = location.hash.slice(1);
+  const index = xingTabs.findIndex(tab => tab.getAttribute('aria-controls') === panelId);
+  if (index < 0) return;
+  selectCase(document.getElementById('tab-xing'));
+  selectXingCase(index);
+  const panel = document.getElementById(panelId);
+  panel.focus({preventScroll:true});
+  panel.scrollIntoView({block:'start'});
+  scheduleScrollUI();
+}
+window.addEventListener('hashchange', revealLinkedCase);
+document.querySelectorAll('.case-jump').forEach(link => {
+  link.addEventListener('click', event => {
+    if (location.hash === link.hash && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      revealLinkedCase();
+    }
+  });
+});
+revealLinkedCase();
